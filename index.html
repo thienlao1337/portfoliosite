@@ -1,798 +1,128 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Portfolio sample: websites, Telegram bots and automation scripts.">
-<title>Relay Build</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-<style>
-  :root {
-    --bg: #f7f3ec;
-    --surface: #ffffff;
-    --surface-2: #efe8db;
-    --border: #ddd2bd;
-    --text: #211d17;
-    --text-muted: #6b6255;
-    --accent: #a85a1e;
-    --accent-soft: #f0ddc4;
-    --accent-2: #34586a;
-    --accent-2-soft: #dbe6e9;
-    --focus: #a85a1e;
-    --shadow: 0 1px 2px rgba(33,29,23,0.06), 0 8px 24px -12px rgba(33,29,23,0.18);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #14120f;
-      --surface: #1c1914;
-      --surface-2: #24201a;
-      --border: #38322a;
-      --text: #f1ece3;
-      --text-muted: #a79c8c;
-      --accent: #dd9a52;
-      --accent-soft: #3a2c1c;
-      --accent-2: #82adbf;
-      --accent-2-soft: #22323a;
-      --focus: #dd9a52;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -14px rgba(0,0,0,0.6);
-    }
-  }
-
-  :root[data-theme="dark"] {
-    --bg: #14120f;
-    --surface: #1c1914;
-    --surface-2: #24201a;
-    --border: #38322a;
-    --text: #f1ece3;
-    --text-muted: #a79c8c;
-    --accent: #dd9a52;
-    --accent-soft: #3a2c1c;
-    --accent-2: #82adbf;
-    --accent-2-soft: #22323a;
-    --focus: #dd9a52;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -14px rgba(0,0,0,0.6);
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Karla', ui-sans-serif, system-ui, sans-serif;
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    transition: background 0.25s ease, color 0.25s ease;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  }
-
-  a { color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
-
-  h1, h2, h3 {
-    font-family: 'Spectral', ui-serif, Georgia, serif;
-    font-weight: 600;
-    text-wrap: balance;
-    margin: 0;
-    color: var(--text);
-  }
-
-  .eyebrow {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.78rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .wrap {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 28px;
-  }
-
-  /* ---- nav ---- */
-  header.nav {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 0;
-  }
-  .brand {
-    font-family: 'Spectral', serif;
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: 0.01em;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .brand .dot { color: var(--accent); }
-  .nav-controls { display: flex; align-items: center; gap: 14px; }
-
-  .lang-toggle {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
-    display: flex;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .lang-toggle button {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    padding: 6px 12px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-  }
-  .lang-toggle button[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--bg);
-  }
-
-  .theme-toggle {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-    width: 34px; height: 34px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-
-  /* ---- hero ---- */
-  .hero {
-    padding: 96px 0 88px;
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 56px;
-    align-items: center;
-  }
-  @media (max-width: 780px) {
-    .hero-grid { grid-template-columns: 1fr; }
-  }
-  .hero h1 {
-    font-size: clamp(2.3rem, 4.4vw, 3.4rem);
-    line-height: 1.12;
-    margin-top: 14px;
-  }
-  .hero h1 em {
-    font-style: italic;
-    color: var(--accent);
-  }
-  .hero p.lede {
-    margin-top: 22px;
-    max-width: 52ch;
-    color: var(--text-muted);
-    font-size: 1.08rem;
-  }
-  .hero-cta {
-    margin-top: 32px;
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .btn {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    letter-spacing: 0.02em;
-    padding: 12px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    transition: transform 0.15s ease, background 0.15s ease;
-  }
-  .btn-primary { background: var(--accent); color: var(--bg); }
-  .btn-primary:hover { transform: translateY(-1px); }
-  .btn-ghost { border-color: var(--border); color: var(--text); }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* schematic device */
-  .device {
-    aspect-ratio: 1 / 1;
-    border-radius: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    position: relative;
-    overflow: hidden;
-  }
-  .device svg { width: 100%; height: 100%; display: block; }
-  .device-caption {
-    position: absolute;
-    bottom: 14px; left: 14px; right: 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
-  }
-  .pulse-dot {
-    fill: var(--accent);
-    animation: pulse 2.2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 0.35; r: 4; }
-    50% { opacity: 1; r: 6; }
-  }
-  .flow-line { stroke: var(--border); stroke-width: 1.5; fill: none; }
-  .flow-line.live { stroke: var(--accent-2); }
-
-  /* ---- section shell ---- */
-  section { padding: 76px 0; border-top: 1px solid var(--border); }
-  .section-head { max-width: 62ch; margin-bottom: 44px; }
-  .section-head h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin-top: 10px; }
-  .section-head p { color: var(--text-muted); margin-top: 12px; }
-
-  /* ---- capabilities ---- */
-  .cap-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-  @media (max-width: 780px) { .cap-grid { grid-template-columns: 1fr; } }
-  .cap-card {
-    background: var(--surface);
-    padding: 30px 26px;
-  }
-  .cap-card .num { font-family: 'JetBrains Mono', monospace; color: var(--accent-2); font-size: 0.85rem; }
-  .cap-card h3 { font-size: 1.15rem; margin-top: 14px; }
-  .cap-card p { color: var(--text-muted); margin-top: 10px; font-size: 0.96rem; }
-  .cap-card ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-  .cap-card li {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    padding: 4px 9px;
-    border-radius: 5px;
-    color: var(--text-muted);
-  }
-
-  /* ---- process ---- */
-  .process-list {
-    display: grid;
-    gap: 0;
-    counter-reset: step;
-  }
-  .process-item {
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: 22px;
-    padding: 24px 0;
-    border-top: 1px solid var(--border);
-  }
-  .process-item:first-child { border-top: none; }
-  .process-num {
-    font-family: 'JetBrains Mono', monospace;
-    color: var(--accent);
-    font-size: 0.95rem;
-    padding-top: 3px;
-  }
-  .process-item h3 { font-size: 1.08rem; }
-  .process-item p { color: var(--text-muted); margin-top: 6px; max-width: 60ch; }
-
-  /* ---- work ---- */
-  .work-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
-  }
-  @media (max-width: 780px) { .work-grid { grid-template-columns: 1fr; } }
-  .work-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-  }
-  .work-thumb {
-    aspect-ratio: 16/10;
-    background: var(--surface-2);
-    position: relative;
-    overflow: hidden;
-  }
-  .work-thumb svg { width: 100%; height: 100%; }
-  .work-body { padding: 22px 24px 26px; }
-  .work-tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--accent-2);
-  }
-  .work-body h3 { margin-top: 8px; font-size: 1.2rem; }
-  .work-body p { color: var(--text-muted); margin-top: 8px; font-size: 0.95rem; }
-  .work-link {
-    margin-top: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    text-decoration: none;
-    color: var(--accent);
-  }
-  .work-link .arrow { transition: transform 0.15s ease; }
-  .work-link:hover .arrow { transform: translateX(3px); }
-  .work-chips { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
- .work-chips li { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 5px; color: var(--text-muted); }
- .status-chip {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--accent-2-soft);
-    color: var(--accent-2);
-    display: inline-block;
-    margin-top: 12px;
-  }
-
-  /* ---- skills strip ---- */
-  .skills-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .skill-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    padding: 8px 14px;
-    border-radius: 999px;
-    color: var(--text);
-  }
-
-  /* ---- closing ---- */
-  .closing {
-    text-align: left;
-  }
-  .closing-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 40px;
-    align-items: start;
-  }
-  @media (max-width: 780px) { .closing-grid { grid-template-columns: 1fr; } }
-  .closing h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); }
-  .closing p { color: var(--text-muted); margin-top: 16px; max-width: 52ch; }
-  .closing-note {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px 24px;
-    font-size: 0.92rem;
-    color: var(--text-muted);
-  }
-  .closing-note strong { color: var(--text); }
-
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 0 40px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  [data-i18n] { transition: opacity 0.12s ease; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ivan Kucher, software developer</title>
+  <meta name="description" content="Eight finished projects in C#, Python and TypeScript, all with automatic tests. Some of them run right in your browser.">
+  <meta property="og:title" content="Ivan Kucher, software developer">
+  <meta property="og:description" content="Eight finished projects in C#, Python and TypeScript, all with automatic tests. Some of them run right in your browser.">
+  <meta property="og:image" content="https://thienlao1337.github.io/portfoliosite/img/preview.jpg">
+  <meta name="theme-color" content="#56649f">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="preload" href="fonts/mulish-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/theme.js"></script>
+  <script type="module" src="js/site.js"></script>
 </head>
 <body>
-
-<header class="nav">
-  <div class="wrap nav-row">
-    <div class="brand"><span class="dot">◆</span> Relay<span style="color:var(--text-muted); font-weight:400;">.build</span></div>
-    <div class="nav-controls">
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" data-lang-btn="ua" aria-pressed="false">УКР</button>
-        <button type="button" data-lang-btn="en" aria-pressed="true">ENG</button>
-      </div>
-      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <section class="hero" style="border-top:none;">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow" data-i18n data-ua="РОЗРОБКА · АВТОМАТИЗАЦІЯ · БОТИ" data-en="DEVELOPMENT · AUTOMATION · BOTS">DEVELOPMENT · AUTOMATION · BOTS</p>
-        <h1 data-i18n data-ua='Перетворюю технічне завдання на <em>робочий продукт</em>.' data-en='I turn a spec into a <em>working product</em>.'>I turn a spec into a <em>working product</em>.</h1>
-        <p class="lede" data-i18n data-ua="Сайти, Telegram-боти, скрипти автоматизації та інтеграції між сервісами. Без нескінченних узгоджень — чітке ТЗ, прозорий прогрес, готовність доопрацьовувати після здачі." data-en="Websites, Telegram bots, automation scripts, and service integrations. No endless back-and-forth — a clear spec, visible progress, and I stay around for refinement after delivery.">Websites, Telegram bots, automation scripts, and service integrations. No endless back-and-forth — a clear spec, visible progress, and I stay around for refinement after delivery.</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#work" data-i18n data-ua="Приклади робіт" data-en="See the work">See the work</a>
-          <a class="btn btn-ghost" href="#process" data-i18n data-ua="Як я працюю" data-en="How I work">How I work</a>
-        </div>
-      </div>
-      <div class="device">
-        <svg viewBox="0 0 300 300" aria-hidden="true">
-          <rect x="0" y="0" width="300" height="300" fill="none"/>
-          <path class="flow-line" d="M40 60 H140 V140" />
-          <path class="flow-line" d="M40 150 H100 V220" />
-          <path class="flow-line live" d="M260 60 H180 V140 H140" />
-          <path class="flow-line" d="M260 220 H200 V150" />
-          <path class="flow-line live" d="M150 140 V180 H150" />
-          <rect x="20" y="40" width="40" height="40" rx="6" fill="none" stroke="var(--border)"/>
-          <rect x="20" y="130" width="40" height="40" rx="6" fill="none" stroke="var(--border)"/>
-          <rect x="240" y="40" width="40" height="40" rx="6" fill="none" stroke="var(--border)"/>
-          <rect x="240" y="200" width="40" height="40" rx="6" fill="none" stroke="var(--border)"/>
-          <rect x="120" y="120" width="60" height="60" rx="10" fill="var(--surface-2)" stroke="var(--accent-2)"/>
-          <circle class="pulse-dot" cx="150" cy="150" r="5" />
-        </svg>
-        <div class="device-caption">
-          <span data-i18n data-ua="СТАТУС: ОНЛАЙН" data-en="STATUS: ONLINE">STATUS: ONLINE</span>
-          <span>v1.0</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="capabilities">
+  <a class="skip" href="#projects" data-i18n="skip">Skip to the projects</a>
+  <header class="sky">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow" data-i18n data-ua="НАПРЯМКИ" data-en="AREAS">AREAS</p>
-        <h2 data-i18n data-ua="Три речі, які я роблю добре" data-en="Three things I do well">Three things I do well</h2>
-      </div>
-      <div class="cap-grid">
-        <div class="cap-card">
-          <p class="num">01</p>
-          <h3 data-i18n data-ua="Веб-розробка" data-en="Web development">Web development</h3>
-          <p data-i18n data-ua="Лендинги, сайти-візитки, невеликі каталоги та адмін-панелі — швидкі, адаптивні, без зайвої ваги." data-en="Landing pages, business sites, small catalogs and admin panels — fast, responsive, no unnecessary bloat.">Landing pages, business sites, small catalogs and admin panels — fast, responsive, no unnecessary bloat.</p>
-          <ul>
-            <li>HTML/CSS</li><li>JavaScript</li><li>React</li><li>PHP</li>
-          </ul>
+      <nav>
+        <span class="brand">Ivan Kucher</span>
+        <span class="tools">
+          <fieldset class="languages">
+            <legend class="visually-hidden" data-i18n="language">Language</legend>
+            <label><input type="radio" name="language" value="en" checked><span>EN</span></label><label><input type="radio" name="language" value="de"><span>DE</span></label><label><input type="radio" name="language" value="uk"><span>UA</span></label>
+          </fieldset>
+          <button class="glass" id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z"/></svg></button>
+        </span>
+      </nav>
+      <div class="hero">
+        <div>
+          <p data-i18n="hero.label">Software developer in Lemgo, Germany</p>
+          <h1 data-i18n="hero.title">I build software from the database to the phone screen</h1>
+          <p class="lede" data-i18n="hero.text">Eight finished projects in C#, Python and TypeScript, all with automatic tests. Some of them run right in your browser.</p>
+          <p class="links"><a class="btn white" href="#projects" data-i18n="hero.projects">See the projects</a> <a class="btn glass" href="https://github.com/thienlao1337">GitHub</a></p>
         </div>
-        <div class="cap-card">
-          <p class="num">02</p>
-          <h3 data-i18n data-ua="Telegram-боти" data-en="Telegram bots">Telegram bots</h3>
-          <p data-i18n data-ua="Від простого бота-помічника до багатофункціонального сервісу зі своєю базою даних та зовнішніми API." data-en="From a simple helper bot to a multi-feature service with its own database and external API integrations.">From a simple helper bot to a multi-feature service with its own database and external API integrations.</p>
-          <ul>
-            <li>Python</li><li>aiogram</li><li>SQLite</li><li>REST API</li>
-          </ul>
-        </div>
-        <div class="cap-card">
-          <p class="num">03</p>
-          <h3 data-i18n data-ua="Автоматизація" data-en="Automation">Automation</h3>
-          <p data-i18n data-ua="Парсинг даних, скрипти для рутинних задач, інтеграції між сервісами, макроси Excel/Google Sheets." data-en="Data parsing, scripts for routine tasks, service-to-service integrations, Excel/Google Sheets macros.">Data parsing, scripts for routine tasks, service-to-service integrations, Excel/Google Sheets macros.</p>
-          <ul>
-            <li>Python</li><li>Selenium</li><li>n8n</li><li>Apps Script</li>
-          </ul>
-        </div>
+        <div class="phones" role="img" aria-label="The TripLedger app on two phones: Alice is owed 75.80 euros, Bob owes 75.80 euros"><img src="img/phone-bob.webp" width="560" height="1091" alt=""><img src="img/phone-alice.webp" width="560" height="1091" alt=""></div>
       </div>
     </div>
-  </section>
-
-  <section id="process">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow" data-i18n data-ua="ПРОЦЕС" data-en="PROCESS">PROCESS</p>
-        <h2 data-i18n data-ua="Як влаштована робота над проєктом" data-en="How a project actually runs">How a project actually runs</h2>
+  </header>
+  <main class="sheet">
+    <section class="wrap" id="projects">
+      <div class="head">
+        <h2 data-i18n="projects">Projects</h2>
+        <fieldset class="segmented" hidden><legend class="visually-hidden" data-i18n="filter">Show projects with</legend><label><input type="radio" name="tag" value="" checked><span data-i18n="all">All</span></label><label><input type="radio" name="tag" value="cs"><span>C#</span></label><label><input type="radio" name="tag" value="py"><span>Python</span></label><label><input type="radio" name="tag" value="ts"><span>TypeScript</span></label><label><input type="radio" name="tag" value="ai"><span data-i18n="ai">AI</span></label></fieldset>
       </div>
-      <div class="process-list">
-        <div class="process-item">
-          <div class="process-num">01</div>
-          <div>
-            <h3 data-i18n data-ua="Розбір ТЗ" data-en="Reading the spec">Reading the spec</h3>
-            <p data-i18n data-ua="Уточнюю все, що неоднозначне, перш ніж братися за реалізацію — це економить час нам обом." data-en="I clarify anything ambiguous before starting — it saves time on both sides.">I clarify anything ambiguous before starting — it saves time on both sides.</p>
-          </div>
-        </div>
-        <div class="process-item">
-          <div class="process-num">02</div>
-          <div>
-            <h3 data-i18n data-ua="Пропозиція рішення" data-en="Proposed approach">Proposed approach</h3>
-            <p data-i18n data-ua="Опис підходу, стек, орієнтовні терміни — до того, як почнеться розробка." data-en="Approach, stack, and a rough timeline — before development starts.">Approach, stack, and a rough timeline — before development starts.</p>
-          </div>
-        </div>
-        <div class="process-item">
-          <div class="process-num">03</div>
-          <div>
-            <h3 data-i18n data-ua="Розробка з проміжними звітами" data-en="Development with progress updates">Development with progress updates</h3>
-            <p data-i18n data-ua="Показую прогрес по ходу — жодного мовчання до самого дедлайну." data-en="Progress is visible along the way — no silence until the deadline.">Progress is visible along the way — no silence until the deadline.</p>
-          </div>
-        </div>
-        <div class="process-item">
-          <div class="process-num">04</div>
-          <div>
-            <h3 data-i18n data-ua="Здача та доопрацювання" data-en="Delivery and refinement">Delivery and refinement</h3>
-            <p data-i18n data-ua="Після здачі залишаюсь на зв'язку для правок і рефакторингу — мета не «здати», а «влаштувати»." data-en="After delivery I stay available for edits and refactoring — the goal isn't to hand off, it's to get it right.">After delivery I stay available for edits and refactoring — the goal isn't to hand off, it's to get it right.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow" data-i18n data-ua="ПРОЄКТИ" data-en="SELECTED WORK">SELECTED WORK</p>
-        <h2 data-i18n data-ua="Проєкти з відкритим кодом" data-en="Projects with the source code open">Projects with the source code open</h2>
-        <p data-i18n data-ua="Кожен проєкт — з README, тестами й CI: можна відкрити код і перевірити підхід, а не вірити на слово." data-en="Each one ships with a README, tests and CI, so you can open the code and judge the approach yourself.">Each one ships with a README, tests and CI, so you can open the code and judge the approach yourself.</p>
-      </div>
-      <div class="work-grid">
-        <article class="work-card">
-          <div class="work-thumb">
-            <svg viewBox="0 0 400 250" aria-hidden="true">
-              <rect width="400" height="250" fill="var(--surface-2)"/>
-              <rect x="24" y="24" width="352" height="202" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-              <rect x="40" y="40" width="90" height="10" rx="3" fill="var(--border)"/>
-              <rect x="40" y="58" width="60" height="18" rx="3" fill="var(--accent)" opacity="0.85"/>
-              <g stroke="var(--accent-2)" stroke-width="2">
-                <line x1="60" y1="120" x2="60" y2="190"/><rect x="54" y="135" width="12" height="35" fill="var(--accent-2)"/>
-                <line x1="90" y1="110" x2="90" y2="175"/><rect x="84" y="120" width="12" height="40" fill="none"/>
-                <line x1="120" y1="95" x2="120" y2="160"/><rect x="114" y="105" width="12" height="38" fill="var(--accent-2)"/>
-                <line x1="150" y1="100" x2="150" y2="150"/><rect x="144" y="108" width="12" height="28" fill="none"/>
-                <line x1="180" y1="80" x2="180" y2="140"/><rect x="174" y="88" width="12" height="36" fill="var(--accent-2)"/>
-                <line x1="210" y1="70" x2="210" y2="125"/><rect x="204" y="78" width="12" height="30" fill="none"/>
-              </g>
-              <polyline points="48,175 90,150 120,130 150,128 180,110 220,96" fill="none" stroke="var(--accent)" stroke-width="2"/>
-              <rect x="252" y="96" width="108" height="10" rx="3" fill="var(--border)"/>
-              <rect x="252" y="116" width="80" height="10" rx="3" fill="var(--border)"/>
-              <rect x="252" y="136" width="96" height="10" rx="3" fill="var(--border)"/>
-              <circle cx="262" cy="176" r="8" fill="var(--accent)" class="pulse-dot"/>
-              <rect x="278" y="172" width="70" height="8" rx="3" fill="var(--border)"/>
-            </svg>
-          </div>
-          <div class="work-body">
-            <p class="work-tag" data-i18n data-ua="ВЕБ-ПЛАТФОРМА · FINTECH" data-en="WEB PLATFORM · FINTECH">WEB PLATFORM · FINTECH</p>
-            <h3 data-i18n data-ua="Crypto Hub" data-en="Crypto Hub">Crypto Hub</h3>
-            <p data-i18n data-ua="Портфель Bybit і Binance в одному місці: графіки з індикаторами, сигнали, алерти, Telegram-бот, автотрейдинг із paper-режимом і лімітами ризику. 2FA, шифрування ключів бірж, 429 тестів на реальному PostgreSQL." data-en="Bybit and Binance portfolio in one place: charts with indicators, signals, alerts, a Telegram bot, auto-trading with a paper mode and risk limits. 2FA, encrypted exchange keys, 429 tests on real PostgreSQL.">Bybit and Binance portfolio in one place: charts with indicators, signals, alerts, a Telegram bot, auto-trading with a paper mode and risk limits. 2FA, encrypted exchange keys, 429 tests on real PostgreSQL.</p>
-            <ul class="work-chips"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>ccxt</li><li>Docker</li></ul>
-            <a class="work-link" href="https://github.com/thienlao1337/crypto-hub" target="_blank" rel="noopener"><span data-i18n data-ua="Код на GitHub" data-en="Source on GitHub">Source on GitHub</span> <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+      <div class="projects">
+        <article class="panel project" data-tags="ts">
+          <button class="shot" type="button" data-name="TripLedger"><img src="img/tripledger.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>TripLedger</h3>
+          <p data-i18n="tripledger.1">Shared travel expenses for a group. Each phone works without internet and syncs with a server when it is back online.</p>
+          <p class="point" data-i18n="tripledger.2">If the connection breaks in the middle, nothing is lost and nothing is booked twice.</p>
+          <p class="stack">TypeScript · React Native, Expo, SQLite, Node.js, PostgreSQL</p>
+          <p class="links"><a class="btn" href="https://github.com/thienlao1337/tripledger" data-i18n="source">Source code</a></p>
         </article>
-        <article class="work-card">
-          <div class="work-thumb">
-            <svg viewBox="0 0 400 250" aria-hidden="true">
-              <rect width="400" height="250" fill="var(--surface-2)"/>
-              <rect x="24" y="30" width="200" height="190" rx="10" fill="var(--surface)" stroke="var(--border)"/>
-              <rect x="40" y="48" width="120" height="10" rx="3" fill="var(--border)"/>
-              <rect x="40" y="68" width="160" height="7" rx="3" fill="var(--border)"/>
-              <rect x="40" y="82" width="140" height="7" rx="3" fill="var(--border)"/>
-              <rect x="40" y="96" width="150" height="7" rx="3" fill="var(--border)"/>
-              <rect x="40" y="128" width="168" height="8" rx="4" fill="var(--border)"/>
-              <rect x="40" y="128" width="140" height="8" rx="4" fill="var(--accent-2)"/>
-              <rect x="40" y="150" width="168" height="8" rx="4" fill="var(--border)"/>
-              <rect x="40" y="150" width="96" height="8" rx="4" fill="var(--accent-2)" opacity="0.6"/>
-              <rect x="40" y="180" width="70" height="24" rx="6" fill="var(--accent)" opacity="0.85"/>
-              <rect x="252" y="40" width="120" height="180" rx="18" fill="var(--surface)" stroke="var(--border)"/>
-              <circle cx="312" cy="98" r="30" fill="none" stroke="var(--border)" stroke-width="6"/>
-              <path d="M312 68 A30 30 0 1 1 284 108" fill="none" stroke="var(--accent)" stroke-width="6"/>
-              <text x="312" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" fill="var(--text)">86</text>
-              <rect x="270" y="150" width="84" height="8" rx="3" fill="var(--border)"/>
-              <rect x="270" y="166" width="60" height="8" rx="3" fill="var(--border)"/>
-            </svg>
-          </div>
-          <div class="work-body">
-            <p class="work-tag" data-i18n data-ua="AI · ВЕБ + МОБІЛЬНИЙ" data-en="AI · WEB + MOBILE">AI · WEB + MOBILE</p>
-            <h3 data-i18n data-ua="MatchFlow AI" data-en="MatchFlow AI">MatchFlow AI</h3>
-            <p data-i18n data-ua="Вставляєте вакансію — отримуєте структуровані вимоги, детермінований скор відповідності профілю й німецький супровідний лист. Next.js і Expo в одному монорепо, LLM лише витягує факти, бал рахує код." data-en="Paste a job posting, get typed requirements, a deterministic match score against your profile and a German cover letter. Next.js and Expo in one monorepo; the LLM extracts facts, code computes the score.">Paste a job posting, get typed requirements, a deterministic match score against your profile and a German cover letter. Next.js and Expo in one monorepo; the LLM extracts facts, code computes the score.</p>
-            <ul class="work-chips"><li>TypeScript</li><li>Next.js</li><li>Expo</li><li>Vercel AI SDK</li><li>Drizzle</li></ul>
-            <a class="work-link" href="https://github.com/thienlao1337/matchflow-ai" target="_blank" rel="noopener"><span data-i18n data-ua="Код на GitHub" data-en="Source on GitHub">Source on GitHub</span> <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+        <article class="panel project" data-tags="cs">
+          <button class="shot" type="button" data-name="Machine Monitor"><img src="img/machine-monitor.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>Machine Monitor</h3>
+          <p data-i18n="machine-monitor.1">Live monitoring for a shop floor: machine values, alarms and OEE per shift, with a German screen for operators.</p>
+          <p class="point" data-i18n="machine-monitor.2">An alarm stays on the list until the problem is gone and someone has acknowledged it.</p>
+          <p class="stack">C# · ASP.NET Core, EF Core, MQTT, SignalR, PostgreSQL</p>
         </article>
-        <article class="work-card">
-          <div class="work-thumb">
-            <svg viewBox="0 0 400 250" aria-hidden="true">
-              <rect width="400" height="250" fill="var(--surface-2)"/>
-              <rect x="120" y="18" width="160" height="214" rx="20" fill="var(--surface)" stroke="var(--border)"/>
-              <rect x="136" y="40" width="128" height="22" rx="6" fill="var(--surface-2)"/>
-              <rect x="138" y="42" width="40" height="18" rx="5" fill="var(--accent)" opacity="0.85"/>
-              <rect x="136" y="76" width="96" height="26" rx="10" fill="var(--surface-2)"/>
-              <rect x="168" y="110" width="96" height="26" rx="10" fill="var(--accent-2)" opacity="0.55"/>
-              <rect x="136" y="144" width="110" height="26" rx="10" fill="var(--surface-2)"/>
-              <rect x="136" y="186" width="128" height="26" rx="8" fill="none" stroke="var(--border)"/>
-              <circle cx="250" cy="199" r="7" fill="var(--accent)"/>
-            </svg>
-          </div>
-          <div class="work-body">
-            <p class="work-tag" data-i18n data-ua="TELEGRAM-БОТ" data-en="TELEGRAM BOT">TELEGRAM BOT</p>
-            <h3 data-i18n data-ua="Relay assistant bot" data-en="Relay assistant bot">Relay assistant bot</h3>
-            <p data-i18n data-ua="Задачі, погода й курси валют, AI-асистент з RAG, фонові алерти, Mini App з адмін-панеллю, оплата Telegram Stars, inline-режим. Три мови, 98 тестів." data-en="Tasks, weather and exchange rates, an AI assistant with RAG, background alerts, a Mini App with an admin panel, Telegram Stars payments, inline mode. Three languages, 98 tests.">Tasks, weather and exchange rates, an AI assistant with RAG, background alerts, a Mini App with an admin panel, Telegram Stars payments, inline mode. Three languages, 98 tests.</p>
-            <ul class="work-chips"><li>Python</li><li>aiogram 3</li><li>SQLAlchemy</li><li>Mini App</li></ul>
-            <a class="work-link" href="https://github.com/thienlao1337/relaybot_" target="_blank" rel="noopener"><span data-i18n data-ua="Код на GitHub" data-en="Source on GitHub">Source on GitHub</span> <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+        <article class="panel project" data-tags="py ai">
+          <button class="shot" type="button" data-name="tollgate"><img src="img/tollgate.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>tollgate</h3>
+          <p data-i18n="tollgate.1">One access point for OpenAI, Anthropic and other AI providers, with keys, daily budgets and a console for the team.</p>
+          <p class="point" data-i18n="tollgate.2">In a test the main provider failed completely for two minutes. All accepted requests were still answered.</p>
+          <p class="stack">Python · FastAPI, Redis, Prometheus, Grafana</p>
+          <p class="links"><a class="btn" href="https://github.com/thienlao1337/tollgate" data-i18n="source">Source code</a></p>
         </article>
-        <article class="work-card">
-          <div class="work-thumb">
-            <svg viewBox="0 0 400 250" aria-hidden="true">
-              <rect width="400" height="250" fill="var(--surface-2)"/>
-              <g transform="translate(110 15)">
-                <rect width="180" height="180" fill="var(--surface)" stroke="var(--border)"/>
-                <rect x="22.5" y="0.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="67.5" y="0.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="112.5" y="0.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="157.5" y="0.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="0.0" y="22.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="45.0" y="22.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="90.0" y="22.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="135.0" y="22.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="22.5" y="45.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="67.5" y="45.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="112.5" y="45.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="157.5" y="45.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="0.0" y="67.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="45.0" y="67.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="90.0" y="67.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="135.0" y="67.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="22.5" y="90.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="67.5" y="90.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="112.5" y="90.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="157.5" y="90.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="0.0" y="112.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="45.0" y="112.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="90.0" y="112.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="135.0" y="112.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="22.5" y="135.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="67.5" y="135.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="112.5" y="135.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="157.5" y="135.0" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="0.0" y="157.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="45.0" y="157.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="90.0" y="157.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <rect x="135.0" y="157.5" width="22.5" height="22.5" fill="var(--accent-soft)"/>
-                <text x="112" y="85" font-size="20" text-anchor="middle" fill="var(--text)">♞</text>
-                <text x="67" y="130" font-size="20" text-anchor="middle" fill="var(--text)">♙</text>
-                <text x="157" y="40" font-size="20" text-anchor="middle" fill="var(--text)">♚</text>
-              </g>
-              <text x="200" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="var(--text-muted)">perft(4) = 197,281 ✓</text>
-            </svg>
-          </div>
-          <div class="work-body">
-            <p class="work-tag" data-i18n data-ua="C# / .NET" data-en="C# / .NET">C# / .NET</p>
-            <h3 data-i18n data-ua="Chess rules engine" data-en="Chess rules engine">Chess rules engine</h3>
-            <p data-i18n data-ua="Усі правила шахів у консолі: рокіровка, взяття на проході, перетворення, мат, пат і нічиї; FEN, SAN і PGN. Генератор ходів звірено з еталонними perft-значеннями." data-en="Every chess rule in the terminal: castling, en passant, promotion, mate, stalemate and draws; FEN, SAN and PGN. The move generator is checked against reference perft counts.">Every chess rule in the terminal: castling, en passant, promotion, mate, stalemate and draws; FEN, SAN and PGN. The move generator is checked against reference perft counts.</p>
-            <ul class="work-chips"><li>C#</li><li>.NET 8</li><li>xUnit</li></ul>
-            <a class="work-link" href="https://github.com/thienlao1337/chess" target="_blank" rel="noopener"><span data-i18n data-ua="Код на GitHub" data-en="Source on GitHub">Source on GitHub</span> <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+        <article class="panel project" data-tags="cs">
+          <button class="shot" type="button" data-name="Chess"><img src="img/chess.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>Chess</h3>
+          <p data-i18n="chess.1">Chess in the browser: against the computer on three levels or against a friend with a link.</p>
+          <p class="point" data-i18n="chess.2">The rules and the computer opponent are written from scratch. The move generator matches the published reference counts.</p>
+          <p class="stack">C# · ASP.NET Core, EF Core, xUnit</p>
+          <p class="links"><a class="btn" href="https://github.com/thienlao1337/chess" data-i18n="source">Source code</a></p>
+        </article>
+        <article class="panel project" data-tags="ts ai">
+          <button class="shot" type="button" data-name="MatchFlow AI"><img src="img/matchflow.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>MatchFlow AI</h3>
+          <p data-i18n="matchflow.1">Paste a job posting and see how well it fits your profile, what is missing, and a draft of the German cover letter.</p>
+          <p class="point" data-i18n="matchflow.2">The AI only reads the text. The score is calculated in code, so every point can be explained.</p>
+          <p class="stack">TypeScript · Next.js, Expo, Drizzle, Vercel AI SDK</p>
+          <p class="links"><a class="btn primary" href="https://matchflow-ai.vercel.app" data-i18n="live">Open live version</a> <a class="btn" href="https://github.com/thienlao1337/matchflow-ai" data-i18n="source">Source code</a></p>
+        </article>
+        <article class="panel project" data-tags="py ts ai">
+          <button class="shot" type="button" data-name="blackbox"><img src="img/blackbox.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>blackbox</h3>
+          <p data-i18n="blackbox.1">A flight recorder for AI agents. It records every step and shows where an agent got stuck or became expensive.</p>
+          <p class="point" data-i18n="blackbox.2">Each warning points to the exact calls that caused it.</p>
+          <p class="stack">Python, TypeScript · FastAPI, React</p>
+          <p class="links"><a class="btn primary" href="https://thienlao1337.github.io/blackbox/" data-i18n="live">Open live version</a> <a class="btn" href="https://github.com/thienlao1337/blackbox" data-i18n="source">Source code</a></p>
+        </article>
+        <article class="panel project" data-tags="py">
+          <button class="shot" type="button" data-name="Crypto Hub"><img src="img/crypto-hub.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>Crypto Hub</h3>
+          <p data-i18n="crypto-hub.1">Bybit and Binance accounts in one dashboard, with charts, signals, alerts and a Telegram bot.</p>
+          <p class="point" data-i18n="crypto-hub.2">Automatic trading only runs with play money until it is unlocked in a separate step.</p>
+          <p class="stack">Python · FastAPI, PostgreSQL, Docker</p>
+          <p class="links"><a class="btn" href="https://github.com/thienlao1337/crypto-hub" data-i18n="source">Source code</a></p>
+        </article>
+        <article class="panel project" data-tags="py ai">
+          <button class="shot" type="button" data-name="Relay Bot"><img src="img/relaybot.webp" width="1200" height="750" alt="" loading="lazy"></button>
+          <h3>Relay Bot</h3>
+          <p data-i18n="relaybot.1">A Telegram assistant for tasks, weather and exchange rates, with a small web app inside Telegram.</p>
+          <p class="point" data-i18n="relaybot.2">It answers questions from its own knowledge base and says so when it does not know the answer.</p>
+          <p class="stack">Python · aiogram, SQLAlchemy, Telegram Mini App</p>
+          <p class="links"><a class="btn" href="https://github.com/thienlao1337/relaybot_" data-i18n="source">Source code</a></p>
         </article>
       </div>
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow" data-i18n data-ua="СТЕК" data-en="STACK">STACK</p>
-        <h2 data-i18n data-ua="З чим працюю" data-en="What I work with">What I work with</h2>
+    </section>
+    <section class="wrap">
+      <h2 data-i18n="work">How I work</h2>
+      <div class="ways">
+        <div class="panel"><h3 data-i18n="work.1.t">I test what can break</h3><p data-i18n="work.1">Every project has automatic tests that run on every push, many of them against a real database.</p></div><div class="panel"><h3 data-i18n="work.2.t">I write down why</h3><p data-i18n="work.2">The README files explain the decisions: why budgets are reserved first, or why the phone app keeps its own database.</p></div><div class="panel"><h3 data-i18n="work.3.t">I use AI to work faster</h3><p data-i18n="work.3">I develop with Claude Code, check every change and can explain how the code works.</p></div>
       </div>
-      <div class="skills-strip">
-        <span class="skill-pill">JavaScript</span>
-        <span class="skill-pill">TypeScript</span>
-        <span class="skill-pill">Python</span>
-        <span class="skill-pill">PHP</span>
-        <span class="skill-pill">HTML / CSS</span>
-        <span class="skill-pill">SQL</span>
-        <span class="skill-pill">Node.js</span>
-        <span class="skill-pill">React</span>
-        <span class="skill-pill">WordPress</span>
-        <span class="skill-pill">Telegram Bot API</span>
-        <span class="skill-pill">REST API</span>
-        <span class="skill-pill">Selenium</span>
-        <span class="skill-pill">n8n</span>
-        <span class="skill-pill">FastAPI</span>
-        <span class="skill-pill">PostgreSQL</span>
-        <span class="skill-pill">Docker</span>
-        <span class="skill-pill">Next.js</span>
-        <span class="skill-pill">React Native / Expo</span>
-        <span class="skill-pill">C# / .NET</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="closing">
-    <div class="wrap closing-grid">
-      <div>
-        <p class="eyebrow" data-i18n data-ua="ЗАМОВЛЕННЯ" data-en="GET IN TOUCH">GET IN TOUCH</p>
-        <h2 data-i18n data-ua="Опишіть задачу — розберемось, чи підходить" data-en="Describe the task — let's see if it's a fit">Describe the task — let's see if it's a fit</h2>
-        <p data-i18n data-ua="Найпростіше — написати мені прямо на Freelancehunt: скиньте ТЗ, і я оперативно скажу, чи берусь і за який термін." data-en="Easiest way is to message me directly on Freelancehunt: send the spec, and I'll quickly tell you whether I can take it on and by when.">Easiest way is to message me directly on Freelancehunt: send the spec, and I'll quickly tell you whether I can take it on and by when.</p>
-      </div>
-      <div class="closing-note">
-        <strong data-i18n data-ua="Примітка" data-en="Note">Note</strong>
-        <p style="margin-top:8px;" data-i18n data-ua="Ця сторінка — портфоліо-приклад верстки, а не діюча компанія. Контакти навмисно не вказані тут — пишіть через профіль на біржі." data-en="This page is a portfolio sample of front-end work, not a registered business. Contact details are intentionally left out here — reach out via the marketplace profile instead.">This page is a portfolio sample of front-end work, not a registered business. Contact details are intentionally left out here — reach out via the marketplace profile instead.</p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
-    <span data-i18n data-ua="Портфоліо-сторінка · зроблено як приклад роботи" data-en="Portfolio page · built as a work sample">Portfolio page · built as a work sample</span>
-    <span>Relay.build</span>
-  </div>
-</footer>
-
-<script>
-  (function () {
-    var root = document.documentElement;
-    var toggle = document.getElementById('themeToggle');
-    var icon = document.getElementById('themeIcon');
-
-    function systemPrefersDark() {
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    function currentIsDark() {
-      var attr = root.getAttribute('data-theme');
-      if (attr === 'dark') return true;
-      if (attr === 'light') return false;
-      return systemPrefersDark();
-    }
-    function paintIcon(isDark) {
-      icon.innerHTML = isDark
-        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>'
-        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-    }
-    paintIcon(currentIsDark());
-    toggle.addEventListener('click', function () {
-      var next = currentIsDark() ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      paintIcon(next === 'dark');
-    });
-
-    var buttons = document.querySelectorAll('[data-lang-btn]');
-    var nodes = document.querySelectorAll('[data-i18n]');
-    function setLang(lang) {
-      nodes.forEach(function (n) {
-        var val = n.getAttribute('data-' + lang);
-        if (val !== null) n.innerHTML = val;
-      });
-      buttons.forEach(function (b) {
-        b.setAttribute('aria-pressed', b.getAttribute('data-lang-btn') === lang ? 'true' : 'false');
-      });
-      document.documentElement.lang = lang === 'ua' ? 'uk' : 'en';
-    }
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var lang = b.getAttribute('data-lang-btn');
-        setLang(lang);
-        try { localStorage.setItem('lang', lang); } catch (e) {}
-      });
-    });
-
-    var saved = null;
-    try { saved = localStorage.getItem('lang'); } catch (e) {}
-    var browser = (navigator.language || 'en').toLowerCase();
-    var initial = saved || (/^(uk|ru)/.test(browser) ? 'ua' : 'en');
-    if (initial !== 'en') setLang(initial);
-  })();
-</script>
+    </section>
+    <section class="wrap">
+      <h2 data-i18n="about">About me</h2>
+      <dl class="panel about"><div><dt data-i18n="about.study">Studies</dt><dd data-i18n="about.study.v">Bachelor in Software Engineering, Drahomanov University Kyiv, 2025</dd></div><div><dt data-i18n="about.lang">Languages</dt><dd data-i18n="about.lang.v">German B2 (telc), English, Ukrainian, Russian</dd></div><div><dt data-i18n="about.place">Looking for</dt><dd data-i18n="about.place.v">A developer job in Ostwestfalen-Lippe or remote</dd></div><div><dt data-i18n="about.contact">Contact</dt><dd><a href="https://github.com/thienlao1337">github.com/thienlao1337</a></dd></div></dl>
+    </section>
+  </main>
+  <dialog id="viewer"><img alt=""><button class="btn" type="button" data-i18n="close">Close</button></dialog>
 </body>
 </html>
